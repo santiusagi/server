@@ -7,4 +7,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && rm /tmp/godot.zip
 WORKDIR /app
 COPY . .
+# Stop the build with a clear message if a needed file is not in the repo.
+RUN for f in project.godot menu.tscn main.tscn scripts/net.gd scripts/menu.gd scripts/main.gd \
+      scripts/fighter.gd scripts/characters.gd scripts/select.gd scripts/intro.gd \
+      scripts/ui_sounds.gd scripts/core.gdshader; do \
+      [ -f "$f" ] || { echo "MISSING FILE: $f"; missing=1; }; \
+    done; \
+    [ -z "$missing" ] || { echo "Files in the repo:"; find . -type f -not -path "./.git/*"; exit 1; }
+# Import the project once, so scripts and resources can be loaded.
+RUN godot --headless --path /app --import
 CMD ["godot", "--headless", "--path", "/app", "--", "--server"]
