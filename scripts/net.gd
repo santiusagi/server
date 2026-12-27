@@ -17,7 +17,10 @@ func _ready():
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connection_failed.connect(_lost.bind("Could not connect. If the server was asleep, wait a minute and try again."))
 	multiplayer.server_disconnected.connect(_lost.bind("Lost connection to the server."))
-	if "--server" in OS.get_cmdline_user_args():
+	# A copy running without a screen is the server.
+	var headless = DisplayServer.get_name() == "headless"
+	if headless or "--server" in OS.get_cmdline_user_args():
+		print("Net: starting the server...")
 		_start_server()
 
 
